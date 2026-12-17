@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Equipe que pode ver e editar os boletos. Troque pelos e-mails reais e publique.
+    function equipe() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email in ['EMAIL_DA_EMANUELLE@gmail.com', 'EMAIL_DO_PEDRO@gmail.com'];
+    }
+
+    // Boletos compartilhados da loja — app/avs/boletos/{id}
+    match /app/{doc=**} {
+      allow read, write: if equipe();
+    }
+    // Tudo o que não estiver acima fica bloqueado.
+  }
+}
