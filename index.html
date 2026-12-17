@@ -175,9 +175,12 @@ async function conectar(){
  try{await A.getRedirectResult(AUTH)}catch(e){$('#loginErr').textContent='Não foi possível entrar: '+(e.code||e.message)}
  const user=await new Promise(r=>{const off=A.onAuthStateChanged(AUTH,u=>{off();r(u)})});
  if(!user){$('#login').classList.add('on');
-  $('#loginBtn').onclick=async()=>{const prov=new A.GoogleAuthProvider();const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-   try{if(st)await A.signInWithRedirect(AUTH,prov);else{await A.signInWithPopup(AUTH,prov);location.reload()}}
-   catch(e){if(String(e.code).includes('popup'))await A.signInWithRedirect(AUTH,prov);else $('#loginErr').textContent='Erro ao entrar: '+(e.code||e.message)}};
+  $('#loginBtn').onclick=async()=>{const prov=new A.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});$('#loginErr').textContent='Abrindo o Google…';
+   try{await A.signInWithPopup(AUTH,prov);location.reload()}
+   catch(e){const c=String(e.code||'');
+    if(c.includes('popup-blocked'))$('#loginErr').textContent='O navegador bloqueou a janela do Google. Permita pop-ups para este site e tente de novo.';
+    else if(c.includes('popup-closed')||c.includes('cancelled'))$('#loginErr').textContent='A janela do Google foi fechada antes de terminar. Tente de novo.';
+    else $('#loginErr').textContent='Erro ao entrar ('+(c||e.message)+'). Se estiver no app da Tela de Início, tente pelo Safari/Chrome.'}};
   return}
  $('#who').textContent=user.email;$('#sair').hidden=false;$('#sair').onclick=async()=>{await A.signOut(AUTH);try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
  DB=true;setSync('Conectando…',true);
